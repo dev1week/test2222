@@ -1,0 +1,16 @@
+[    1783ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[    1787ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/?language=ko:207
+[   10614ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[   10614ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/?language=ko:207
+[   15915ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[   15915ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/?language=ko:207
+[   23473ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[   23473ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/movie?language=ko:207
+[   56704ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[   56704ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/movie?language=ko:207
+[   65645ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[   65645ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/movie?language=ko:207
+[   75243ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[   75243ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/movie?language=ko:207
+[   84633ms] [ERROR] Failed to load resource: the server responded with a status of 403 () @ https://www.themoviedb.org/assets/2/kendo-2025.4.1111/mjs/messages/kendo.messages.ko-KR.js:0
+[   84633ms] [LOG] Couldn't load the specified messages. @ https://www.themoviedb.org/movie?language=ko:207

@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>검색 결과 - 유미의 세포들</title>
+    <style>
+      :root {
+        --bg-color: #141414;
+        --text-color: #fff;
+        --card-width: 280px;
+        --transition-speed: 0.3s;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        overflow-x: hidden;
+        padding: 40px 4%;
+      }
+
+      /* Header */
+      .search-header {
+        margin-bottom: 50px;
+      }
+
+      .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 25px;
+        color: white;
+        cursor: pointer;
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+        transition: all 0.2s;
+      }
+
+      .back-button:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .search-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .search-query {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .result-count {
+        margin-top: 20px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.95rem;
+      }
+
+      /* Results Grid */
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(
+          auto-fill,
+          minmax(var(--card-width), 1fr)
+        );
+        gap: 30px;
+        margin-top: 40px;
+      }
+
+      /* Movie Card */
+      .movie-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all var(--transition-speed);
+        cursor: pointer;
+      }
+
+      .movie-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .movie-image {
+        width: 100%;
+        height: 450px;
+        background-size: cover;
+        background-position: center;
+        border-radius: 8px;
+      }
+
+      .movie-info {
+        padding: 20px;
+      }
+
+      .movie-title {
+        font-size: 1.15rem;
+        font-weight: bold;
+        margin-bottom: 8px;
+        line-height: 1.3;
+      }
+
+      .movie-meta {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 15px;
+      }
+
+      .movie-providers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 15px;
+      }
+
+      .provider-chip {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .provider-netflix {
+        background: linear-gradient(135deg, #e50914 0%, #c40812 100%);
+      }
+
+      .provider-tving {
+        background: linear-gradient(135deg, #e40847 0%, #c40645 100%);
+      }
+
+      .provider-watcha {
+        background: linear-gradient(135deg, #ff5c00 0%, #e34800 100%);
+      }
+
+      .provider-coupang {
+        background: linear-gradient(135deg, #1e90ff 0%, #1873cc 100%);
+      }
+
+      .provider-disney {
+        background: linear-gradient(135deg, #1084d7 0%, #0a5cb8 100%);
+      }
+
+      .provider-googletv {
+        background: linear-gradient(135deg, #3f51b5 0%, #303e9f 100%);
+      }
+
+      .provider-wave {
+        background: linear-gradient(135deg, #5d4e60 0%, #4a3d4d 100%);
+      }
+
+      /* Reason Section */
+      .reason-section {
+        background: linear-gradient(
+          135deg,
+          rgba(80, 200, 120, 0.15) 0%,
+          rgba(100, 150, 255, 0.15) 100%
+        );
+        border: 1px solid rgba(100, 200, 150, 0.3);
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      .reason-label {
+        font-size: 0.75rem;
+        color: rgba(100, 200, 150, 0.8);
+        font-weight: bold;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .reason-icon {
+        width: 20px;
+        height: 20px;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .reason-content {
+        flex: 1;
+      }
+
+      .reason-text {
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      /* Sidebar for TV UI feel */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        width: 60px;
+        background: linear-gradient(to right, rgba(0, 0, 0, 0.8), transparent);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+        z-index: 100;
+      }
+
+      .sidebar-icon {
+        font-size: 1.5rem;
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+
+      .sidebar-icon:hover,
+      .sidebar-icon.active {
+        color: white;
+      }
+
+      @media (max-width: 768px) {
+        .search-title {
+          font-size: 1.8rem;
+        }
+        .sidebar {
+          display: none;
+        }
+        .results-grid {
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          gap: 20px;
+        }
+        body {
+          padding: 20px 5%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="sidebar-icon">🔍</div>
+      <div class="sidebar-icon active">🏠</div>
+      <div class="sidebar-icon">📺</div>
+      <div class="sidebar-icon">🎬</div>
+      <div class="sidebar-icon">➕</div>
+    </div>
+
+    <div class="search-header">
+      <button class="back-button" onclick="goBack()">← 돌아가기</button>
+      <h1 class="search-title">검색 결과</h1>
+      <p class="search-query" id="searchQuery">
+        주인공이 기억 상실증에 걸린 반전 스릴러
+      </p>
+      <p class="result-count" id="resultCount">4개의 결과를 찾았습니다</p>
+    </div>
+
+    <div class="results-grid" id="resultsGrid">
+      <!-- Results will be injected here -->
+    </div>
+
+    <script>
+      const searchQuery = "주인공이 기억 상실증에 걸린 반전 스릴러";
+
+      const searchResults = [
+        {
+          title: "메멘토",
+          year: "2000",
+          rating: "94%",
+          image: "./메멘토.webp",
+          providers: ["netflix", "watcha"],
+          reason:
+            "아내를 죽인 범인을 쫓지만, 기억이 10분밖에 유지되지 않는 단기 기억상실증 환자의 이야기입니다. 영화의 편집 자체가 주인공의 시점처럼 거꾸로 진행되어, 관객도 주인공과 똑같이 혼란을 겪게 만드는 연출이 압권입니다.",
+        },
+        {
+          title: "셔터 아일랜드",
+          year: "2010",
+          rating: "92%",
+          image: "./셔터아일랜드.webp",
+          providers: ["netflix", "coupang", "tving"],
+          reason:
+            '탈출 불가능한 고립된 섬의 정신병원에서 실종 사건을 조사하는 연방 보안관의 이야기입니다. 조사를 진행할수록 자신의 과거와 기억이 흔들리기 시작하며, "누가 미친 것인가?"라는 질문을 던지게 만듭니다.',
+        },
+        {
+          title: "내가 잠들기 전에",
+          year: "2014",
+          rating: "89%",
+          image: "./내가 잠들기 전에.webp",
+          providers: ["netflix", "watcha", "coupang"],
+          reason:
+            "자고 일어나면 전날의 기억이 사라지는 여주인공이 매일 아침 남편에게 자신의 인생을 전해 듣습니다. 하지만 카메라에 몰래 담아둔 자신의 기록을 통해 주변 사람 모두가 거짓말을 하고 있다는 것을 깨닫게 됩니다.",
+        },
+        {
+          title: "인비저블 게스트",
+          year: "2016",
+          rating: "91%",
+          image: "./아가씨.webp",
+          providers: ["netflix", "tving", "watcha"],
+          reason:
+            '기억상실이 중심 소재는 아니지만, "그날 밤 무슨 일이 있었는가"에 대한 기억의 재구성과 거짓말이 스릴러의 핵심인 영화입니다. 사건의 조각이 맞춰질 때마다 판이 뒤집히는 반전의 연속입니다.',
+        },
+      ];
+
+      const providerNames = {
+        netflix: "넷플",
+        tving: "티빙",
+        watcha: "왓챠",
+        coupang: "쿠팡",
+        disney: "디즈니+",
+        googletv: "구글TV",
+        wave: "웨이브",
+      };
+
+      function renderResults() {
+        const grid = document.getElementById("resultsGrid");
+        const resultCount = document.getElementById("resultCount");
+
+        resultCount.textContent = `${searchResults.length}개의 결과를 찾았습니다`;
+
+        searchResults.forEach((movie) => {
+          const card = document.createElement("div");
+          card.className = "movie-card";
+
+          const image = document.createElement("div");
+          image.className = "movie-image";
+          image.style.backgroundImage = `url('${movie.image}')`;
+
+          const info = document.createElement("div");
+          info.className = "movie-info";
+
+          const title = document.createElement("h3");
+          title.className = "movie-title";
+          title.textContent = movie.title;
+
+          const meta = document.createElement("p");
+          meta.className = "movie-meta";
+          meta.textContent = `${movie.year} | ${movie.rating}`;
+
+          const providers = document.createElement("div");
+          providers.className = "movie-providers";
+          movie.providers.forEach((provider) => {
+            const chip = document.createElement("span");
+            chip.className = `provider-chip provider-${provider}`;
+            chip.textContent = providerNames[provider];
+            providers.appendChild(chip);
+          });
+
+          const reason = document.createElement("div");
+          reason.className = "reason-section";
+
+          const reasonIcon = document.createElement("div");
+          reasonIcon.className = "reason-icon";
+          reasonIcon.style.backgroundImage = "url('./galaxyai.webp')";
+
+          const reasonContent = document.createElement("div");
+          reasonContent.className = "reason-content";
+
+          const reasonLabel = document.createElement("div");
+          reasonLabel.className = "reason-label";
+          reasonLabel.textContent = "추천 이유";
+
+          const reasonText = document.createElement("div");
+          reasonText.className = "reason-text";
+          reasonText.textContent = movie.reason;
+
+          reasonContent.appendChild(reasonLabel);
+          reasonContent.appendChild(reasonText);
+
+          reason.appendChild(reasonIcon);
+          reason.appendChild(reasonContent);
+
+          info.appendChild(title);
+          info.appendChild(meta);
+          info.appendChild(providers);
+          info.appendChild(reason);
+
+          card.appendChild(image);
+          card.appendChild(info);
+
+          grid.appendChild(card);
+        });
+      }
+
+      function goBack() {
+        window.location.href = "./index.html";
+      }
+
+      // Initialize
+      document.getElementById("searchQuery").textContent = searchQuery;
+      renderResults();
+    </script>
+  </body>
+</html>

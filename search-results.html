@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>검색 결과 - 유미의 세포들</title>
+    <style>
+      :root {
+        --bg-color: #141414;
+        --text-color: #fff;
+        --card-width: 280px;
+        --transition-speed: 0.3s;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        overflow-x: hidden;
+        padding: 40px 4%;
+      }
+
+      /* Header */
+      .search-header {
+        margin-bottom: 50px;
+      }
+
+      .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 25px;
+        color: white;
+        cursor: pointer;
+        font-size: 0.95rem;
+        margin-bottom: 20px;
+        transition: all 0.2s;
+      }
+
+      .back-button:hover {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .search-title {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .search-query {
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      .result-count {
+        margin-top: 20px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.95rem;
+      }
+
+      /* Results Grid */
+      .results-grid {
+        display: grid;
+        grid-template-columns: repeat(
+          auto-fill,
+          minmax(var(--card-width), 1fr)
+        );
+        gap: 30px;
+        margin-top: 40px;
+      }
+
+      /* Movie Card */
+      .movie-card {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all var(--transition-speed);
+        cursor: pointer;
+      }
+
+      .movie-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .movie-image {
+        width: 100%;
+        height: 450px;
+        background-size: cover;
+        background-position: center;
+        border-radius: 8px;
+      }
+
+      .movie-info {
+        padding: 20px;
+      }
+
+      .movie-title {
+        font-size: 1.15rem;
+        font-weight: bold;
+        margin-bottom: 8px;
+        line-height: 1.3;
+      }
+
+      .movie-meta {
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin-bottom: 15px;
+      }
+
+      .movie-providers {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 15px;
+      }
+
+      .provider-chip {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .provider-netflix {
+        background: linear-gradient(135deg, #e50914 0%, #c40812 100%);
+      }
+
+      .provider-tving {
+        background: linear-gradient(135deg, #e40847 0%, #c40645 100%);
+      }
+
+      .provider-watcha {
+        background: linear-gradient(135deg, #ff5c00 0%, #e34800 100%);
+      }
+
+      .provider-coupang {
+        background: linear-gradient(135deg, #1e90ff 0%, #1873cc 100%);
+      }
+
+      .provider-disney {
+        background: linear-gradient(135deg, #1084d7 0%, #0a5cb8 100%);
+      }
+
+      .provider-googletv {
+        background: linear-gradient(135deg, #3f51b5 0%, #303e9f 100%);
+      }
+
+      .provider-wave {
+        background: linear-gradient(135deg, #5d4e60 0%, #4a3d4d 100%);
+      }
+
+      /* Reason Section */
+      .reason-section {
+        background: linear-gradient(
+          135deg,
+          rgba(80, 200, 120, 0.15) 0%,
+          rgba(100, 150, 255, 0.15) 100%
+        );
+        border: 1px solid rgba(100, 200, 150, 0.3);
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      .reason-label {
+        font-size: 0.75rem;
+        color: rgba(100, 200, 150, 0.8);
+        font-weight: bold;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .reason-icon {
+        width: 20px;
+        height: 20px;
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+
+      .reason-content {
+        flex: 1;
+      }
+
+      .reason-text {
+        font-size: 0.85rem;
+        line-height: 1.4;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      /* Sidebar for TV UI feel */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        width: 60px;
+        background: linear-gradient(to right, rgba(0, 0, 0, 0.8), transparent);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+        z-index: 100;
+      }
+
+      .sidebar-icon {
+        font-size: 1.5rem;
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+
+      .sidebar-icon:hover,
+      .sidebar-icon.active {
+        color: white;
+      }
+
+      @media (max-width: 768px) {
+        .search-title {
+          font-size: 1.8rem;
+        }
+        .sidebar {
+          display: none;
+        }
+        .results-grid {
+          grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+          gap: 20px;
+        }
+        body {
+          padding: 20px 5%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="sidebar-icon">🔍</div>
+      <div class="sidebar-icon active">🏠</div>
+      <div class="sidebar-icon">📺</div>
+      <div class="sidebar-icon">🎬</div>
+      <div class="sidebar-icon">➕</div>
+    </div>
+
+    <div class="search-header">
+      <button class="back-button" onclick="goBack()">← 돌아가기</button>
+      <h1 class="search-title">검색 결과</h1>
+      <p class="search-query" id="searchQuery">유해진이 배타고 나오는 영화</p>
+      <p class="result-count" id="resultCount">6개의 결과를 찾았습니다</p>
+    </div>
+
+    <div class="results-grid" id="resultsGrid">
+      <!-- Results will be injected here -->
+    </div>
+
+    <script>
+      const searchQuery = "유해진이 배타고 나오는 영화";
+
+        const searchResults = [
+            {
+              title: "해적: 바다로 간 산적",
+              year: "2014",
+              rating: "87%",
+              image: "./해적.webp",
+              providers: ["netflix", "coupang", "tving"],
+              reason:
+                "원래 해적이었으나 심한 뱃멀미 때문에 산으로 도망가 산적이 된 캐릭터입니다. 영화 중반부에 산적들에게 바다와 고래에 대해 설명하는 장면(일명 '음~파 음~파' 교육법)은 이 영화 최고의 코믹 명장면으로 꼽힙니다.",
+            },
+            {
+              title: "혈의 누",
+              year: "2005",
+              rating: "79%",
+              image: "./혈의 누.webp",
+              providers: ["netflix", "watcha", "wave"],
+              reason:
+                "조선 시대 수사극으로, 섬이라는 고립된 공간이 배경이라 배를 타고 이동하는 장면들이 등장합니다. 유해진 배우는 여기서 '독기' 역을 맡아 강렬한 연기를 선보였습니다.",
+            },
+            {
+              title: "마파도",
+              year: "2005",
+              rating: "82%",
+              image: "./마파도.jpg",
+              providers: ["netflix", "coupang", "tving"],
+              reason:
+                "지도에도 없는 섬 '마파도'에 들어가는 과정에서 배를 타는 장면이 나오며, 유해진 배우는 여기서 어부 역할로 특별 출연하기도 했습니다.",
+            },
+            {
+              title: "괴물",
+              year: "2006",
+              rating: "92%",
+              image: "./괴물.webp",
+              providers: ["coupang", "netflix", "tving", "watcha"],
+              reason:
+                "한강을 배경으로 한 이 영화는 강 생물 출현 사건을 중심으로 전개되며, 배경이 되는 강과 강을 건너는 장면들이 주요 스토리입니다.",
+            },
+            {
+              title: "아가씨",
+              year: "2016",
+              rating: "96%",
+              image: "./아가씨.webp",
+              providers: ["netflix", "tving"],
+              reason:
+                "일제강점기를 배경으로 한 영화로, 해안 지역의 항구 도시 장면과 배 관련 장면들이 영화의 중요한 배경을 이룹니다.",
+            },
+            {
+              title: "곡성",
+              year: "2016",
+              rating: "94%",
+              image: "./부산행.webp",
+              providers: ["netflix", "watcha", "disney"],
+              reason:
+                "산골 마을을 배경으로 한 미스터리 영화로, 물(강)이 중요한 상징으로 사용되며 물과 관련된 여러 장면이 신비로운 분위기를 연출합니다.",
+            },
+          ];
+
+      const providerNames = {
+        netflix: "넷플",
+        tving: "티빙",
+        watcha: "왓챠",
+        coupang: "쿠팡",
+        disney: "디즈니+",
+        googletv: "구글TV",
+        wave: "웨이브",
+      };
+
+      function renderResults() {
+        const grid = document.getElementById("resultsGrid");
+        const resultCount = document.getElementById("resultCount");
+
+        resultCount.textContent = `${searchResults.length}개의 결과를 찾았습니다`;
+
+        searchResults.forEach((movie) => {
+          const card = document.createElement("div");
+          card.className = "movie-card";
+
+          const image = document.createElement("div");
+          image.className = "movie-image";
+          image.style.backgroundImage = `url('${movie.image}')`;
+
+          const info = document.createElement("div");
+          info.className = "movie-info";
+
+          const title = document.createElement("h3");
+          title.className = "movie-title";
+          title.textContent = movie.title;
+
+          const meta = document.createElement("p");
+          meta.className = "movie-meta";
+          meta.textContent = `${movie.year} | ${movie.rating}`;
+
+          const providers = document.createElement("div");
+          providers.className = "movie-providers";
+          movie.providers.forEach((provider) => {
+            const chip = document.createElement("span");
+            chip.className = `provider-chip provider-${provider}`;
+            chip.textContent = providerNames[provider];
+            providers.appendChild(chip);
+          });
+
+          const reason = document.createElement("div");
+          reason.className = "reason-section";
+
+          const reasonIcon = document.createElement("div");
+          reasonIcon.className = "reason-icon";
+          reasonIcon.style.backgroundImage = "url('./galaxyai.webp')";
+
+          const reasonContent = document.createElement("div");
+          reasonContent.className = "reason-content";
+
+          const reasonLabel = document.createElement("div");
+          reasonLabel.className = "reason-label";
+          reasonLabel.textContent = "추천 이유";
+
+          const reasonText = document.createElement("div");
+          reasonText.className = "reason-text";
+          reasonText.textContent = movie.reason;
+
+          reasonContent.appendChild(reasonLabel);
+          reasonContent.appendChild(reasonText);
+
+          reason.appendChild(reasonIcon);
+          reason.appendChild(reasonContent);
+
+          info.appendChild(title);
+          info.appendChild(meta);
+          info.appendChild(providers);
+          info.appendChild(reason);
+
+          card.appendChild(image);
+          card.appendChild(info);
+
+          grid.appendChild(card);
+        });
+      }
+
+      function goBack() {
+        window.location.href = "./index.html";
+      }
+
+      // Initialize
+      document.getElementById("searchQuery").textContent = searchQuery;
+      renderResults();
+    </script>
+  </body>
+</html>

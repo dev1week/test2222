@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>기생충 - 상세 정보</title>
+    <style>
+      :root {
+        --bg-color: #141414;
+        --text-color: #fff;
+        --transition-speed: 0.3s;
+        --accent-color: #64b5f6;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        overflow-x: hidden;
+        margin-left: 60px;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        width: 60px;
+        background: linear-gradient(to right, rgba(0, 0, 0, 0.9), transparent);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 30px;
+        z-index: 100;
+      }
+
+      .sidebar-icon {
+        font-size: 1.5rem;
+        color: rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+        transition: color 0.2s;
+      }
+
+      .sidebar-icon:hover,
+      .sidebar-icon.active {
+        color: white;
+      }
+
+      /* Header Background */
+      .header-backdrop {
+        position: relative;
+        height: 500px;
+        background:
+          linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.3) 0%,
+            rgba(20, 20, 20, 0.8) 60%,
+            rgba(20, 20, 20, 1) 100%
+          ),
+          url("https://image.tmdb.org/t/p/original/cSXJpTMnVV43iNUeFf4MpWiY2j1.jpg")
+            no-repeat center/cover;
+        display: flex;
+        align-items: flex-end;
+        padding: 40px 4%;
+        margin-left: -60px;
+        padding-left: calc(4% + 60px);
+      }
+
+      /* Poster and Info Section */
+      .header-content {
+        display: flex;
+        gap: 40px;
+        align-items: flex-end;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
+        padding-left: 4%;
+      }
+
+      .poster-container {
+        flex-shrink: 0;
+      }
+
+      .poster-image {
+        width: 200px;
+        height: 300px;
+        border-radius: 12px;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+        background-size: cover;
+        background-position: center;
+      }
+
+      .title-section {
+        flex: 1;
+        padding-bottom: 20px;
+      }
+
+      .movie-title {
+        font-size: 3rem;
+        font-weight: bold;
+        margin-bottom: 15px;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+      }
+
+      .movie-meta {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px;
+        font-size: 1.1rem;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .rating-badge {
+        background: rgba(255, 193, 7, 0.2);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        color: #ffd700;
+      }
+
+      .genre-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .genre-tag {
+        background: rgba(100, 181, 246, 0.2);
+        border: 1px solid rgba(100, 181, 246, 0.5);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .cta-buttons {
+        display: flex;
+        gap: 15px;
+      }
+
+      .btn {
+        padding: 14px 30px;
+        font-size: 1rem;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-play {
+        background-color: white;
+        color: black;
+      }
+
+      .btn-play:hover {
+        background-color: rgba(255, 255, 255, 0.9);
+        transform: scale(1.05);
+      }
+
+      .btn-info {
+        background-color: rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        color: white;
+      }
+
+      .btn-info:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+      }
+
+      /* Main Content */
+      .main-content {
+        padding: 50px 4%;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .section {
+        margin-bottom: 50px;
+      }
+
+      .section-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: white;
+      }
+
+      /* Platform Selection */
+      .platforms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+      }
+
+      .platform-card {
+        background: linear-gradient(
+          135deg,
+          rgba(100, 181, 246, 0.15) 0%,
+          rgba(66, 165, 245, 0.1) 100%
+        );
+        border: 2px solid rgba(100, 181, 246, 0.5);
+        border-radius: 12px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+      }
+
+      .platform-card.active {
+        background: linear-gradient(
+          135deg,
+          rgba(100, 181, 246, 0.35) 0%,
+          rgba(66, 165, 245, 0.25) 100%
+        );
+        border-color: rgba(100, 181, 246, 0.8);
+        box-shadow: 0 0 20px rgba(100, 181, 246, 0.3);
+      }
+
+      .platform-card.inactive {
+        opacity: 0.4;
+        border-color: rgba(255, 255, 255, 0.2);
+        background: linear-gradient(
+          135deg,
+          rgba(50, 50, 50, 0.5) 0%,
+          rgba(40, 40, 40, 0.5) 100%
+        );
+        cursor: not-allowed;
+      }
+
+      .platform-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .platform-icon.netflix {
+        color: #e50914;
+        font-size: 2.2rem;
+        font-family:
+          Arial Black,
+          sans-serif;
+        letter-spacing: -2px;
+      }
+
+      .platform-icon.tving {
+        color: #e40847;
+        font-size: 1.8rem;
+        font-weight: 900;
+      }
+
+      .platform-icon.watcha {
+        color: #ff5c00;
+        font-size: 2rem;
+        font-weight: bold;
+      }
+
+      .platform-icon.coupang {
+        color: #1e90ff;
+        font-size: 1.8rem;
+        font-weight: 900;
+      }
+
+      .platform-icon.disney {
+        color: #1084d7;
+        font-size: 1.6rem;
+        font-weight: bold;
+      }
+
+      .platform-icon.googletv {
+        color: #3f51b5;
+        font-size: 1.8rem;
+        font-weight: 900;
+      }
+
+      /* Similar Movies Section */
+      .similar-movies-scroll {
+        display: flex;
+        gap: 15px;
+        overflow-x: scroll;
+        padding: 20px 0;
+        scrollbar-width: none;
+      }
+
+      .similar-movies-scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      .similar-movie-card {
+        flex: 0 0 280px;
+        height: 500px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .similar-movie-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+        border-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .similar-movie-image {
+        width: 100%;
+        height: 400px;
+        background-size: cover;
+        background-position: center;
+        border-radius: 8px;
+      }
+
+      .similar-movie-info {
+        padding: 15px;
+      }
+
+      .similar-movie-category {
+        font-size: 0.75rem;
+        color: #64b5f6;
+        font-weight: bold;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .similar-movie-title {
+        font-size: 1rem;
+        font-weight: bold;
+        margin-bottom: 8px;
+        line-height: 1.2;
+      }
+
+      .similar-movie-year {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 10px;
+      }
+
+      .similar-movie-platforms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .similar-movie-platform {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: white;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
+
+      .platform-netflix {
+        background: linear-gradient(135deg, #e50914 0%, #c40812 100%);
+      }
+
+      .platform-tving {
+        background: linear-gradient(135deg, #ff8800 0%, #ff6600 100%);
+      }
+
+      .platform-tvplus {
+        background: linear-gradient(135deg, #ff8800 0%, #ff6600 100%);
+      }
+
+      .platform-watcha {
+        background: linear-gradient(135deg, #ff5c00 0%, #e34800 100%);
+      }
+
+      .platform-coupang {
+        background: linear-gradient(135deg, #1e90ff 0%, #1873cc 100%);
+      }
+
+      .platform-disney {
+        background: linear-gradient(135deg, #1084d7 0%, #0a5cb8 100%);
+      }
+
+      .platform-googletv {
+        background: linear-gradient(135deg, #3f51b5 0%, #303e9f 100%);
+      }
+
+      .platform-wave {
+        background: linear-gradient(135deg, #5d4e60 0%, #4a3d4d 100%);
+      }
+
+      .platform-inactive {
+        background: rgba(100, 100, 100, 0.5) !important;
+        color: rgba(255, 255, 255, 0.6) !important;
+      }
+
+      /* Category Section */
+      .category-section {
+        margin-bottom: 50px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .category-title {
+        font-size: 1.15rem;
+        font-weight: bold;
+        color: #64b5f6;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid rgba(100, 181, 246, 0.3);
+        flex-shrink: 0;
+      }
+
+      .category-movies-scroll {
+        display: flex;
+        gap: 15px;
+        overflow-x: scroll;
+        padding: 10px 0;
+        scrollbar-width: none;
+        flex-shrink: 0;
+      }
+
+      .category-movies-scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      #categorizedMoviesContainer {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 40px;
+        width: 100%;
+      }
+
+      .platform-name {
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-bottom: 8px;
+      }
+
+      .platform-status {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .platform-card.active .platform-status {
+        color: rgba(100, 200, 150, 0.8);
+        font-weight: 600;
+      }
+
+      .platform-card.inactive .platform-status {
+        color: rgba(255, 100, 100, 0.6);
+      }
+
+      .checkmark {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 24px;
+        height: 24px;
+        background: rgba(100, 200, 150, 0.8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      .platform-card.active .checkmark {
+        opacity: 1;
+      }
+
+      /* Description */
+      .description {
+        background: rgba(255, 255, 255, 0.05);
+        border-left: 4px solid var(--accent-color);
+        padding: 25px;
+        border-radius: 8px;
+        line-height: 1.6;
+        font-size: 1rem;
+      }
+
+      /* Cast Section */
+      .cast-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 20px;
+      }
+
+      .cast-member {
+        text-align: center;
+      }
+
+      .cast-avatar {
+        width: 100%;
+        aspect-ratio: 2/3;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        margin-bottom: 12px;
+      }
+
+      .cast-name {
+        font-size: 0.95rem;
+        font-weight: bold;
+        margin-bottom: 4px;
+      }
+
+      .cast-role {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      @media (max-width: 768px) {
+        .header-backdrop {
+          height: 300px;
+        }
+        .header-content {
+          flex-direction: column;
+        }
+        .poster-image {
+          width: 150px;
+          height: 225px;
+        }
+        .movie-title {
+          font-size: 1.8rem;
+        }
+        .platforms-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .sidebar {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="sidebar-icon">🔍</div>
+      <div class="sidebar-icon active">🏠</div>
+      <div class="sidebar-icon">📺</div>
+      <div class="sidebar-icon">🎬</div>
+      <div class="sidebar-icon">➕</div>
+    </div>
+
+    <!-- Header Section -->
+    <div
+      class="header-backdrop"
+      style="
+        background-image:
+          linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.3) 0%,
+            rgba(20, 20, 20, 0.8) 60%,
+            rgba(20, 20, 20, 1) 100%
+          ),
+          url(&quot;./기생충헤더.jpg&quot;);
+        background-size: cover;
+        background-position: center;
+      "
+    >
+      <div class="header-content">
+        <div class="poster-container">
+          <div
+            class="poster-image"
+            style="background-image: url(&quot;./기생충.webp&quot;)"
+          ></div>
+        </div>
+        <div class="title-section">
+          <h1 class="movie-title">기생충</h1>
+          <div class="movie-meta">
+            <div class="meta-item">
+              <span>2019</span>
+            </div>
+            <div class="meta-item">
+              <span class="rating-badge">⭐ 98%</span>
+            </div>
+            <div class="meta-item">
+              <span>2h 12m</span>
+            </div>
+          </div>
+
+          <div class="genre-tags">
+            <div class="genre-tag">드라마</div>
+            <div class="genre-tag">스릴러</div>
+            <div class="genre-tag">범죄</div>
+          </div>
+
+          <div class="cta-buttons">
+            <button class="btn btn-play">▶ 재생</button>
+            <button class="btn btn-info">➕ 내가 본 영화에 추가</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- 플랫폼 선택 섹션 -->
+      <div class="section">
+        <h2 class="section-title">어디서 볼 수 있나요?</h2>
+        <div class="platforms-grid" id="platformsGrid">
+          <!-- Platforms will be injected here -->
+        </div>
+      </div>
+
+      <!-- 시놉시스 -->
+      <div class="section">
+        <h2 class="section-title">시놉시스</h2>
+        <div class="description">
+          "폐 끼치고 싶진 않았어요."<br /><br />
+          전원백수로 살 길 막막하지만 사이는 좋은 기택(송강호) 가족. 장남
+          기우(최우식)에게 명문대생 친구 민혁(박서준)이 연결시켜준 고액 과외
+          자리는 모처럼 싹튼 고정수입의 희망이다. 온 가족의 도움과 기대 속에 박
+          사장(이선균) 집으로 향하는 기우. 글로벌 IT 기업 CEO인 박 사장의 저택에
+          도착하자 젊고 아름다운 사모님 연교(조여정)가 기우를 맞이한다.<br /><br />
+          그러나 이렇게 시작된 두 가족의 만남 뒤로, 걷잡을 수 없는 사건이
+          기다리고 있었으니...
+        </div>
+      </div>
+
+      <!-- 유사한 영화 -->
+      <div class="section">
+        <h2 class="section-title">함께 감상하면 좋을 영화들</h2>
+        <p
+          style="
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 40px;
+          "
+        >
+          기생충을 제공하는 플랫폼을 구독하지 않으셔도, 비슷한 감동을 느낄 수
+          있는 작품들을 모아봤어요.
+        </p>
+        <div id="categorizedMoviesContainer">
+          <!-- Categorized movie sections will be injected here -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const platforms = [
+        { name: "Netflix", logo: "NETFLIX", id: "netflix", subscribed: true, account: "세령님의 계정" },
+        { name: "티빙", logo: "TVING", id: "tving", subscribed: true, account: "하린님의 계정" },
+        { name: "왓챠", logo: "WATCHA", id: "watcha", subscribed: false },
+        {
+          name: "쿠팡 플레이",
+          logo: "COUPANG",
+          id: "coupang",
+          subscribed: false,
+        },
+      ];
+
+      function renderPlatforms() {
+        const grid = document.getElementById("platformsGrid");
+
+        platforms.forEach((platform) => {
+          const card = document.createElement("div");
+          card.className = `platform-card ${platform.subscribed ? "active" : "inactive"}`;
+            card.innerHTML = `
+                    <div class="checkmark">✓</div>
+                    <div class="platform-icon ${platform.id}">${platform.logo}</div>
+                    <div class="platform-name">${platform.name}</div>
+                    <div class="platform-status">
+                        ${platform.subscribed ? (platform.account || "이용 가능") : "구독 필요"}
+                    </div>
+                `;
+
+          if (platform.subscribed) {
+            card.style.cursor = "pointer";
+            card.addEventListener("click", () => {
+              card.style.opacity = card.style.opacity === "0.5" ? "1" : "0.5";
+            });
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      // Initialize
+      renderPlatforms();
+
+      // Similar Movies Data
+      const similarMovies = [
+        {
+          title: "하녀",
+          year: "1960",
+          image: "./하녀.webp",
+          providers: ["netflix", "tving"],
+          reason:
+            "봉준호 감독이 <기생충>을 만들 때 가장 큰 영감을 받은 한국 고전 명작",
+          category: "가난한 자, 부자의 집으로 들어가다",
+        },
+        {
+          title: "솔트번",
+          year: "2023",
+          image: "./솔트번.webp",
+          providers: ["tving"],
+          reason:
+            "신분 상승을 향한 뒤틀린 욕망이 기생충의 기우와 문광을 연상시킴",
+          category: "가난한 자, 부자의 집으로 들어가다",
+        },
+        {
+          title: "조커",
+          year: "2019",
+          image: "./조커.webp",
+          providers: ["tving"],
+          reason: "계급 갈등이 극에 달했을 때 터져 나오는 사회적 분노의 폭발",
+          category: "가난한 자, 부자의 집으로 들어가다",
+        },
+        {
+          title: "어느 가족",
+          year: "2018",
+          image: "./어느가족.webp",
+          providers: ["tving"],
+          reason: "계단 위와 아래, 결코 섞일 수 없는 두 세계의 기묘한 공생",
+          category: "불편하지만 멈플 수 없는",
+        },
+        {
+          title: "화이트 타이거",
+          year: "2021",
+          image: "./화이트타이거.webp",
+          providers: ["tving"],
+          reason: "'인도판 기생충'으로 불리는 신분의 굴레를 벗어나기 위한 선택",
+          category: "불편하지만 멈플 수 없는",
+        },
+        {
+          title: "더 메뉴",
+          year: "2022",
+          image: "./더메뉴 .webp",
+          providers: ["tving"],
+          reason: "부유층의 허영심을 꼬집는 블랙 코미디와 긴장감",
+          category: "불편하지만 멈플 수 없는",
+        },
+        {
+          title: "겟 아웃",
+          year: "2017",
+          image: "./겟아웃.webp",
+          providers: ["tving"],
+          reason: "평범한 상황이 기괴하게 변해가는 심리적 공포와 계급 문제",
+          category: "장르가 바뀌는 충격적 전개",
+        },
+        {
+          title: "아가씨",
+          year: "2016",
+          image: "./아가씨.webp",
+          providers: ["tving"],
+          reason: "화려하고 치밀한 반전 전개로 판이 뒤집히는 매력",
+          category: "장르가 바뀌는 충격적 전개",
+        },
+      ];
+
+      const providerInfo = {
+        netflix: { name: "넷플", class: "platform-netflix" },
+        tving: { name: "티빙", class: "platform-tving" },
+        watcha: { name: "왓챠", class: "platform-watcha" },
+        coupang: { name: "쿠팡", class: "platform-coupang" },
+        disney: { name: "디즈니+", class: "platform-disney" },
+        googletv: { name: "구글TV", class: "platform-googletv" },
+        wave: { name: "웨이브", class: "platform-wave" },
+      };
+
+      const subscribedPlatforms = ["tvplus"];
+
+      function renderSimilarMovies() {
+        const container = document.getElementById("categorizedMoviesContainer");
+
+        // Separate providerInfo for similar movies (using tvplus with orange color)
+        const similarMovieProviderInfo = {
+          tving: { name: "티비플러스", class: "platform-tvplus" },
+        };
+
+        // Group movies by category
+        const categorized = {};
+        similarMovies.forEach((movie) => {
+          if (!categorized[movie.category]) {
+            categorized[movie.category] = [];
+          }
+          categorized[movie.category].push(movie);
+        });
+
+        // Render each category section
+        Object.keys(categorized).forEach((category) => {
+          const categorySection = document.createElement("div");
+          categorySection.className = "category-section";
+
+          const categoryTitle = document.createElement("h3");
+          categoryTitle.className = "category-title";
+          categoryTitle.textContent = category;
+
+          const moviesScroll = document.createElement("div");
+          moviesScroll.className = "category-movies-scroll";
+
+          // Render movies in this category
+          categorized[category].forEach((movie) => {
+            const card = document.createElement("div");
+            card.className = "similar-movie-card";
+
+            let platformsHtml = "";
+            movie.providers.forEach((provider) => {
+              const platformInfo = similarMovieProviderInfo[provider];
+              if (platformInfo) {
+                platformsHtml += `<span class="similar-movie-platform ${platformInfo.class}">${platformInfo.name}</span>`;
+              }
+            });
+
+            card.innerHTML = `
+                        <div class="similar-movie-image" style="background-image: url('${movie.image}');"></div>
+                        <div class="similar-movie-info">
+                            <div class="similar-movie-title">${movie.title}</div>
+                            <div class="similar-movie-year">${movie.year}</div>
+                            <div style="font-size: 0.8rem; color: rgba(255,255,255,0.7); margin-bottom: 10px; line-height: 1.3;">
+                                ${movie.reason}
+                            </div>
+                            <div class="similar-movie-platforms">
+                                ${platformsHtml}
+                            </div>
+                        </div>
+                    `;
+
+            moviesScroll.appendChild(card);
+          });
+
+          categorySection.appendChild(categoryTitle);
+          categorySection.appendChild(moviesScroll);
+          container.appendChild(categorySection);
+        });
+      }
+
+      // Initialize similar movies
+      renderSimilarMovies();
+    </script>
+  </body>
+</html>
